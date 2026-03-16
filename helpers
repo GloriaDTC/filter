@@ -1,0 +1,240 @@
+#include "helpers.h"
+#include <math.h>
+// can't handle sqrt() function by myself
+//  Convert image to grayscale
+void grayscale(int height, int width, RGBTRIPLE image[height][width])
+{
+    int n;
+    for (int i = 0; i < height; i++)
+    {
+        for (int j = 0; j < width; j++)
+        {
+            n = (image[i][j].rgbtBlue + image[i][j].rgbtGreen + image[i][j].rgbtRed + 1.5) / 3;
+            image[i][j].rgbtBlue = n;
+            image[i][j].rgbtGreen = n;
+            image[i][j].rgbtRed = n;
+        }
+    }
+    return;
+}
+
+// Reflect image horizontally
+void reflect(int height, int width, RGBTRIPLE image[height][width])
+{
+    RGBTRIPLE tmp;
+    for (int i = 0; i < height; i++)
+    {
+        for (int j = 0; j < width / 2; j++)
+        {
+            tmp = image[i][j];
+            image[i][j] = image[i][width - 1 - j];
+            image[i][width - 1 - j] = tmp;
+        }
+    }
+    return;
+}
+
+// Blur image
+void blur(int height, int width, RGBTRIPLE image[height][width])
+{
+    RGBTRIPLE tmp[height][width];
+    // central area
+    for (int i = 1; i < height - 1; i++)
+    {
+        for (int j = 1; j < width - 1; j++)
+        {
+            tmp[i][j].rgbtBlue =
+                (image[i - 1][j - 1].rgbtBlue + image[i - 1][j].rgbtBlue +
+                 image[i - 1][j + 1].rgbtBlue + image[i][j - 1].rgbtBlue + image[i][j].rgbtBlue +
+                 image[i][j + 1].rgbtBlue + image[i + 1][j - 1].rgbtBlue +
+                 image[i + 1][j].rgbtBlue + image[i + 1][j + 1].rgbtBlue + 4.5) /
+                9;
+            tmp[i][j].rgbtGreen =
+                (image[i - 1][j - 1].rgbtGreen + image[i - 1][j].rgbtGreen +
+                 image[i - 1][j + 1].rgbtGreen + image[i][j - 1].rgbtGreen + image[i][j].rgbtGreen +
+                 image[i][j + 1].rgbtGreen + image[i + 1][j - 1].rgbtGreen +
+                 image[i + 1][j].rgbtGreen + image[i + 1][j + 1].rgbtGreen + 4.5) /
+                9;
+            tmp[i][j].rgbtRed =
+                (image[i - 1][j - 1].rgbtRed + image[i - 1][j].rgbtRed +
+                 image[i - 1][j + 1].rgbtRed + image[i][j - 1].rgbtRed + image[i][j].rgbtRed +
+                 image[i][j + 1].rgbtRed + image[i + 1][j - 1].rgbtRed + image[i + 1][j].rgbtRed +
+                 image[i + 1][j + 1].rgbtRed + 4.5) /
+                9;
+        }
+    }
+    // rows
+    for (int j = 1; j < width - 1; j++)
+    {
+        tmp[0][j].rgbtBlue =
+            (image[0][j - 1].rgbtBlue + image[0][j].rgbtBlue + image[0][j + 1].rgbtBlue +
+             image[1][j - 1].rgbtBlue + image[1][j].rgbtBlue + image[1][j + 1].rgbtBlue + 3) /
+            6;
+        tmp[0][j].rgbtGreen =
+            (image[0][j - 1].rgbtGreen + image[0][j].rgbtGreen + image[0][j + 1].rgbtGreen +
+             image[1][j - 1].rgbtGreen + image[1][j].rgbtGreen + image[1][j + 1].rgbtGreen + 3) /
+            6;
+        tmp[0][j].rgbtRed =
+            (image[0][j - 1].rgbtRed + image[0][j].rgbtRed + image[0][j + 1].rgbtRed +
+             image[1][j - 1].rgbtRed + image[1][j].rgbtRed + image[1][j + 1].rgbtRed + 3) /
+            6;
+
+        tmp[height - 1][j].rgbtBlue =
+            (image[height - 2][j - 1].rgbtBlue + image[height - 2][j].rgbtBlue +
+             image[height - 2][j + 1].rgbtBlue + image[height - 1][j - 1].rgbtBlue +
+             image[height - 1][j].rgbtBlue + image[height - 1][j + 1].rgbtBlue + 3) /
+            6;
+        tmp[height - 1][j].rgbtGreen =
+            (image[height - 2][j - 1].rgbtGreen + image[height - 2][j].rgbtGreen +
+             image[height - 2][j + 1].rgbtGreen + image[height - 1][j - 1].rgbtGreen +
+             image[height - 1][j].rgbtGreen + image[height - 1][j + 1].rgbtGreen + 3) /
+            6;
+        tmp[height - 1][j].rgbtRed =
+            (image[height - 2][j - 1].rgbtRed + image[height - 2][j].rgbtRed +
+             image[height - 2][j + 1].rgbtRed + image[height - 1][j - 1].rgbtRed +
+             image[height - 1][j].rgbtRed + image[height - 1][j + 1].rgbtRed + 3) /
+            6;
+    }
+    // col lines
+    for (int i = 1; i < height - 1; i++)
+    {
+        tmp[i][0].rgbtBlue =
+            (image[i - 1][0].rgbtBlue + image[i][0].rgbtBlue + image[i + 1][0].rgbtBlue +
+             image[i - 1][1].rgbtBlue + image[i][1].rgbtBlue + image[i + 1][1].rgbtBlue + 3) /
+            6;
+        tmp[i][0].rgbtGreen =
+            (image[i - 1][0].rgbtGreen + image[i][0].rgbtGreen + image[i + 1][0].rgbtGreen +
+             image[i - 1][1].rgbtGreen + image[i][1].rgbtGreen + image[i + 1][1].rgbtGreen + 3) /
+            6;
+        tmp[i][0].rgbtRed =
+            (image[i - 1][0].rgbtRed + image[i][0].rgbtRed + image[i + 1][0].rgbtRed +
+             image[i - 1][1].rgbtRed + image[i][1].rgbtRed + image[i + 1][1].rgbtRed + 3) /
+            6;
+
+        tmp[i][width - 1].rgbtBlue =
+            (image[i - 1][width - 1].rgbtBlue + image[i][width - 1].rgbtBlue +
+             image[i + 1][width - 1].rgbtBlue + image[i - 1][width - 2].rgbtBlue +
+             image[i][width - 2].rgbtBlue + image[i + 1][width - 2].rgbtBlue + 3) /
+            6;
+        tmp[i][width - 1].rgbtGreen =
+            (image[i - 1][width - 1].rgbtGreen + image[i][width - 1].rgbtGreen +
+             image[i + 1][width - 1].rgbtGreen + image[i - 1][width - 2].rgbtGreen +
+             image[i][width - 2].rgbtGreen + image[i + 1][width - 2].rgbtGreen + 3) /
+            6;
+        tmp[i][width - 1].rgbtRed =
+            (image[i - 1][width - 1].rgbtRed + image[i][width - 1].rgbtRed +
+             image[i + 1][width - 1].rgbtRed + image[i - 1][width - 2].rgbtRed +
+             image[i][width - 2].rgbtRed + image[i + 1][width - 2].rgbtRed + 3) /
+            6;
+    }
+    // dots
+    tmp[0][0].rgbtBlue = (image[0][0].rgbtBlue + image[0][1].rgbtBlue + image[1][0].rgbtBlue +
+                          image[1][1].rgbtBlue + 2) /
+                         4;
+    tmp[0][0].rgbtGreen = (image[0][0].rgbtGreen + image[0][1].rgbtGreen + image[1][0].rgbtGreen +
+                           image[1][1].rgbtGreen + 2) /
+                          4;
+    tmp[0][0].rgbtRed = (image[0][0].rgbtRed + image[0][1].rgbtRed + image[1][0].rgbtRed +
+                         image[1][1].rgbtRed + 2) /
+                        4;
+
+    tmp[0][width - 1].rgbtBlue = (image[0][width - 1].rgbtBlue + image[1][width - 1].rgbtBlue +
+                                  image[1][width - 2].rgbtBlue + image[0][width - 2].rgbtBlue + 2) /
+                                 4;
+    tmp[0][width - 1].rgbtGreen =
+        (image[0][width - 1].rgbtGreen + image[1][width - 1].rgbtGreen +
+         image[1][width - 2].rgbtGreen + image[0][width - 2].rgbtGreen + 2) /
+        4;
+    tmp[0][width - 1].rgbtRed = (image[0][width - 1].rgbtRed + image[1][width - 1].rgbtRed +
+                                 image[1][width - 2].rgbtRed + image[0][width - 2].rgbtRed + 2) /
+                                4;
+
+    tmp[height - 1][0].rgbtBlue =
+        (image[height - 1][0].rgbtBlue + image[height - 1][1].rgbtBlue +
+         image[height - 2][0].rgbtBlue + image[height - 2][1].rgbtBlue + 2) /
+        4;
+    tmp[height - 1][0].rgbtGreen =
+        (image[height - 1][0].rgbtGreen + image[height - 1][1].rgbtGreen +
+         image[height - 2][0].rgbtGreen + image[height - 2][1].rgbtGreen + 2) /
+        4;
+    tmp[height - 1][0].rgbtRed = (image[height - 1][0].rgbtRed + image[height - 1][1].rgbtRed +
+                                  image[height - 2][0].rgbtRed + image[height - 2][1].rgbtRed + 2) /
+                                 4;
+
+    tmp[height - 1][width - 1].rgbtBlue =
+        (image[height - 1][width - 1].rgbtBlue + image[height - 1][width - 2].rgbtBlue +
+         image[height - 2][width - 1].rgbtBlue + image[height - 2][width - 2].rgbtBlue + 2) /
+        4;
+    tmp[height - 1][width - 1].rgbtGreen =
+        (image[height - 1][width - 1].rgbtGreen + image[height - 1][width - 2].rgbtGreen +
+         image[height - 2][width - 1].rgbtGreen + image[height - 2][width - 2].rgbtGreen + 2) /
+        4;
+    tmp[height - 1][width - 1].rgbtRed =
+        (image[height - 1][width - 1].rgbtRed + image[height - 1][width - 2].rgbtRed +
+         image[height - 2][width - 1].rgbtRed + image[height - 2][width - 2].rgbtRed + 2) /
+        4;
+    // copy
+    for (int i = 0; i < height; i++)
+    {
+        for (int j = 0; j < width; j++)
+        {
+            image[i][j] = tmp[i][j];
+        }
+    }
+    return;
+}
+
+// Detect edges
+void edges(int height, int width, RGBTRIPLE image[height][width])
+{
+    RGBTRIPLE copy[height][width];
+
+    for (int i = 0; i < height; i++)
+    {
+        for (int j = 0; j < width; j++)
+        {
+            copy[i][j] = image[i][j];
+        }
+    }
+
+    int gx[3][3] = {{-1, 0, 1}, {-2, 0, 2}, {-1, 0, 1}};
+    int gy[3][3] = {{-1, -2, -1}, {0, 0, 0}, {1, 2, 1}};
+
+    for (int i = 0; i < height; i++)
+    {
+        for (int j = 0; j < width; j++)
+        {
+            float gx_red = 0;
+            float gy_red = 0;
+            float gx_blue = 0;
+            float gy_blue = 0;
+            float gx_green = 0;
+            float gy_green = 0;
+
+            for (int y = -1; y < 2; y++)
+            {
+                for (int x = -1; x < 2; x++)
+                {
+                    if (i + y >= 0 && i + y < height && j + x >= 0 && j + x < width)
+                    {
+                        gx_red += copy[i + y][j + x].rgbtRed * gx[y + 1][x + 1];
+                        gy_red += copy[i + y][j + x].rgbtRed * gy[y + 1][x + 1];
+                        gx_green += copy[i + y][j + x].rgbtGreen * gx[y + 1][x + 1];
+                        gy_green += copy[i + y][j + x].rgbtGreen * gy[y + 1][x + 1];
+                        gx_blue += copy[i + y][j + x].rgbtBlue * gx[y + 1][x + 1];
+                        gy_blue += copy[i + y][j + x].rgbtBlue * gy[y + 1][x + 1];
+                    }
+                }
+            }
+
+            int red = round(sqrt(gx_red * gx_red + gy_red * gy_red));
+            int green = round(sqrt(gx_green * gx_green + gy_green * gy_green));
+            int blue = round(sqrt(gx_blue * gx_blue + gy_blue * gy_blue));
+
+            image[i][j].rgbtRed = (red > 255) ? 255 : red;
+            image[i][j].rgbtGreen = (green > 255) ? 255 : green;
+            image[i][j].rgbtBlue = (blue > 255) ? 255 : blue;
+        }
+    }
+    return;
+}
